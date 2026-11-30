@@ -104,21 +104,23 @@ An *entrypoint* is a project for one channel through which features are invoked:
 - **The UI backend's contract is the features themselves:** a query is `GET /{feature}?link=`, and a command is `POST /{feature}` with the link as the body. A link names its feature in a property that says its family (`$query`, `$command` or `$worker`), so the UI knows which to use before it follows one. Results go out with their links and cases. A GET for a command is refused, so a page reload never runs one again.
 - **A public API has a contract of its own,** described in its OpenAPI document: versioned routes, its own shapes, no links or cases. Its GET routes invoke only queries.
 - **A scheduled job is a link.** The schedule carries the worker's link, and one function runs every schedule.
-- **An event is a link too.** The queue entrypoint turns each delivered event into its worker's link, and invokes it.
+- **Work put off for later is a link too.** A feature that leaves work for one of the service's workers queues a link to it, and the queue entrypoint invokes each link it's delivered.
+- **An event from another service becomes a link.** The queue entrypoint turns each event it receives into its worker's link, and invokes it.
 
-## Changes and events
+## Changes, queued work and events
 
-A feature's changes happen together or not at all, and so do the events it raises. Nothing is left half done.
+A feature's changes happen together or not at all, and so do the links it queues and the events it raises. Nothing is left half done.
 
 - **Facilities stage writes, and the feature commits them once.** A facility that changes state doesn't save straight away: it stages its writes in the invocation's unit of work, `IChanges`, and the feature calls `Commit` when it has decided. So each facility stays independent. None takes a transaction as an argument, and none knows about the others.
 - **Commit before deciding the result.** The result says what happened, so it can't be chosen until the commit has succeeded. Committing after the feature returns would mean answering first and finding out later.
 - **What must still be true when the writes land is a condition on the write, not a read.** Reads aren't part of the commit, and on some stores, such as DynamoDB, they can't be. `DeleteThing` stages "delete it, only if it's still there", so the commit fails if another invocation deleted it first, and the feature turns that failure into a result case, `NotFound`.
 - **An invocation that stages writes and never commits is a bug.** The in-memory unit of work the tests use throws when that happens.
-- **Events are raised through a facility, into the same commit.** Raising one stages a record beside the writes, in an *outbox*, and a relay delivers committed records to the workers. So an event goes out if, and only if, the change happened.
-- **Delivery is at least once,** so a worker an event triggers is idempotent (see "Idempotency").
+- **Queued links and events go through a facility, into the same commit.** Queueing a link for one of the service's workers, or raising an event for other services, stages a record beside the writes, in an *outbox*, and a relay delivers committed records. So nothing goes out unless the change happened.
+- **Events are for other services.** A service that wants one of its own workers to do something later queues a link to that worker, rather than raising an event for itself to hear. The link names the worker, so the code says where the work goes. An event says only what happened, and the step from event to worker would sit in an entrypoint, outside Core. Mark the feature with `[EmitsLinksTo<TWorker>(Channel.Queue, "Internal")]`, since its result doesn't show the link.
+- **Delivery is at least once,** so a worker invoked from a queue is idempotent (see "Idempotency").
 - **The commit carries the invocation's idempotency key** when the store can use one, so a retried request commits once.
 
-The sample raises no events yet, so the rules about them have no example here.
+The sample queues no work and raises no events yet, so the rules about them have no example here.
 
 ## Idempotency
 
