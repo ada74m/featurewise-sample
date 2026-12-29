@@ -60,6 +60,7 @@ public abstract record Result
 
 - **An expected outcome is a case, not an exception.** A Thing not being there isn't exceptional; it's something that happens. Exceptions are for what nobody expected: the database is down, or the code is wrong.
 - **Cases stay unsealed,** so that their JSON names the case (`"$case":"Renamed"`) however they're written.
+- **A result may contain a model.** The UI and the service belong to the same team, so the contract between them is loose, and a copy of the model would be ceremony. A public API's contract is with people outside the team, so its entrypoint translates models into shapes of its own.
 
 ## Links
 
