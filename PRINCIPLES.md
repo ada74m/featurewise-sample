@@ -2,7 +2,11 @@
 
 How every featurewise service is built. This file barely varies from one service to the next; what a particular service does belongs in its service document. The rules are prescriptive on purpose. Each one comes with its reason, so that a person can see why, and so that an agent can tell what the rule protects when a case isn't covered.
 
-The examples come from this sample: a blank domain of `Thing`s, with the features `Things`, `DeleteThing`, `RenameThing` and `HandleRestoreDue`.
+The examples come from [featurewise-sample](https://github.com/ada74m/featurewise-sample), a small working service with a blank domain of `Thing`s. Use its code as a template: to write a new feature, start from the one nearest to it.
+
+- **Query:** [`Things`](https://github.com/ada74m/featurewise-sample/blob/main/SampleService/Features/Things.cs)
+- **Command:** [`DeleteThing`](https://github.com/ada74m/featurewise-sample/blob/main/SampleService/Features/DeleteThing.cs), or [`RenameThing`](https://github.com/ada74m/featurewise-sample/blob/main/SampleService/Features/RenameThing.cs) if it needs something from the user
+- **Worker:** [`HandleRestoreDue`](https://github.com/ada74m/featurewise-sample/blob/main/SampleService/Features/HandleRestoreDue.cs)
 
 ## Features
 
@@ -95,7 +99,7 @@ Core holds the features and everything that supports them. It references only `F
 - `Facilities/`: everything else the features use, such as `IThingsPersistence` and `IChanges`. A facility is anything shared: a store, a client for another system, logic two features both need.
 - `Service.cs`: the service's id, which qualifies every link's feature name, as in `sample/DeleteThing`. It's in every link handed out, so it never changes.
 
-A facility's implementation lives with its interface, in Core, unless the service runs in more than one place. Most services run in one place, and a project boundary there guards against a migration that never comes. This sample is the exception: it runs on AWS and on a laptop, so its implementations are in `SampleService.Aws` and `SampleService.Local`.
+A facility's implementation lives with its interface, in Core, unless the service runs in more than one place. Most services run in one place, and a project boundary there guards against a migration that never comes. The sample is the exception: it runs on AWS and on a laptop, so its implementations are in `SampleService.Aws` and `SampleService.Local`.
 
 ## Entrypoints
 
