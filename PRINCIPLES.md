@@ -107,6 +107,7 @@ An *entrypoint* is a project for one channel through which features are invoked:
 
 - **Each entrypoint registers only the features it invokes,** each with the rules that apply through it. A feature can be open to more callers through one entrypoint than another.
 - **The UI backend's contract is the features themselves:** a query is `GET /{feature}?link=`, and a command is `POST /{feature}` with the link as the body. A link names its feature in a property that says its family (`$query`, `$command` or `$worker`), so the UI knows which to use before it follows one. Results go out with their links and cases. A GET for a command is refused, so a page reload never runs one again.
+- **UI code is arranged by feature too,** in a file named after the feature it presents. The feature itself is in Core; the UI only says how to show its results, and how to ask for anything it still needs. A feature that a generic UI shows well enough has no file.
 - **A public API has a contract of its own,** described in its OpenAPI document: versioned routes, its own shapes, no links or cases. Its GET routes invoke only queries.
 - **A scheduled job is a link.** The schedule carries the worker's link, and one function runs every schedule.
 - **Work put off for later is a link too.** A feature that leaves work for one of the service's workers queues a link to it, and the queue entrypoint invokes each link it's delivered.
